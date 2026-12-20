@@ -15,7 +15,7 @@ var (
 		servicesSubsystem,
 		"info",
 		"Tailscale Service information",
-		[]string{"name", "comment", "tags"},
+		[]string{"name", "comment", "tags", "service_type"},
 	)
 	servicesAddressDesc = newDesc(
 		servicesSubsystem,
@@ -69,6 +69,7 @@ func (c TailscaleServicesCollector) Update(
 			service.Name,
 			service.Comment,
 			strings.Join(service.Tags, ","),
+			service.ServiceType,
 		)
 
 		for _, address := range service.Addrs {

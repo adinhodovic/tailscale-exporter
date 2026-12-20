@@ -12,7 +12,7 @@ require (
 	golang.org/x/oauth2 v0.38.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
-	tailscale.com/client/tailscale/v2 v2.12.0
+	tailscale.com/client/tailscale/v2 v2.13.0
 )
 
 require (

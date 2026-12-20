@@ -75,6 +75,29 @@ tests:
               description: "Tailscale Device test-device-3 (ID: device-789) in Tailnet test-tailnet is unauthorized. Please authorize it in the Tailscale admin console."
               dashboard_url: "https://grafana.com/d/tailscale-mixin-over-k12e/tailscale-overview?var-namespace=&var-tailnet=test-tailnet"
 
+  # TailscaleDeviceTailnetLockError Alert Test
+  - interval: 1m
+    input_series:
+      - series: 'tailscale_devices_tailnet_lock_error{tailnet="test-tailnet", name="test-device-5", id="device-202", error="node key not signed"}'
+        values: "1+0x16" # Device has a Tailnet Lock error for 16 minutes (> 15m)
+      - series: 'tailscale_devices_tailnet_lock_error{tailnet="test-tailnet", name="test-device-6", id="device-303", error=""}'
+        values: "0+0x16" # Device has no Tailnet Lock error
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: TailscaleDeviceTailnetLockError
+        exp_alerts:
+          - exp_labels:
+              tailnet: test-tailnet
+              name: test-device-5
+              id: device-202
+              error: node key not signed
+              severity: warning
+              mixin: tailscale
+            exp_annotations:
+              summary: "Tailscale Device has a Tailnet Lock Error"
+              description: "Tailscale Device test-device-5 (ID: device-202) in Tailnet test-tailnet has a Tailnet Lock error: node key not signed."
+              dashboard_url: "https://grafana.com/d/tailscale-mixin-over-k12e/tailscale-overview?var-namespace=&var-tailnet=test-tailnet"
+
   # TailscaleUserUnapproved Alert Test
   - interval: 1m
     input_series:

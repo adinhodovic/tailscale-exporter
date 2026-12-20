@@ -43,6 +43,25 @@
               mixin: 'tailscale',
             },
           },
+          if $._config.alerts.tailscaleDeviceTailnetLockError.enabled then {
+            alert: 'TailscaleDeviceTailnetLockError',
+            expr: |||
+              sum(
+                tailscale_devices_tailnet_lock_error
+              ) by (%(clusterLabel)s, namespace, job, tailnet, name, id, error)
+              > 0
+            ||| % $._config,
+            'for': $._config.alerts.tailscaleDeviceTailnetLockError.interval,
+            annotations: {
+              summary: 'Tailscale Device has a Tailnet Lock Error',
+              description: 'Tailscale Device {{ $labels.name }} (ID: {{ $labels.id }}) in Tailnet {{ $labels.tailnet }} has a Tailnet Lock error: {{ $labels.error }}.',
+              dashboard_url: $._config.dashboardUrls['tailscale-overview'] + '?var-namespace={{ $labels.namespace }}&var-tailnet={{ $labels.tailnet }}' + clusterVariableQueryString,
+            },
+            labels: {
+              severity: $._config.alerts.tailscaleDeviceTailnetLockError.severity,
+              mixin: 'tailscale',
+            },
+          },
           if $._config.alerts.tailscaleUserUnapproved.enabled then {
             alert: 'TailscaleUserUnapproved',
             expr: |||

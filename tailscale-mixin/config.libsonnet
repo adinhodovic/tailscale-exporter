@@ -37,6 +37,12 @@
         interval: '15m',
       },
 
+      tailscaleDeviceTailnetLockError: {
+        enabled: true,
+        severity: 'warning',
+        interval: '15m',
+      },
+
       tailscaleUserUnapproved: {
         enabled: true,
         severity: 'warning',

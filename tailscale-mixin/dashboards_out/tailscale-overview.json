@@ -412,6 +412,7 @@
                      "acls_externally_managed_on": true,
                      "devices_approval_on": true,
                      "devices_auto_updates_on": true,
+                     "https_enabled": true,
                      "network_flow_logging_on": true,
                      "posture_identity_collection_on": true,
                      "regional_routing_on": true,
@@ -420,10 +421,11 @@
                      "users_role_allowed_to_join_external_tailnets": true
                   },
                   "indexByName": {
-                     "Value": 9,
+                     "Value": 10,
                      "acls_externally_managed_on": 1,
                      "devices_approval_on": 2,
                      "devices_auto_updates_on": 3,
+                     "https_enabled": 9,
                      "network_flow_logging_on": 4,
                      "posture_identity_collection_on": 5,
                      "regional_routing_on": 6,
@@ -436,6 +438,7 @@
                      "acls_externally_managed_on": "ACLs Externally Managed",
                      "devices_approval_on": "Devices Approval",
                      "devices_auto_updates_on": "Devices Auto Updates",
+                     "https_enabled": "HTTPS",
                      "network_flow_logging_on": "Network Flow Logging",
                      "posture_identity_collection_on": "Posture Identity Collection",
                      "regional_routing_on": "Regional Routing",
@@ -941,6 +944,54 @@
                         ]
                      }
                   ]
+               },
+               {
+                  "matcher": {
+                     "id": "byName",
+                     "options": "Ephemeral"
+                  },
+                  "properties": [
+                     {
+                        "id": "mappings",
+                        "value": [
+                           {
+                              "options": {
+                                 "0": {
+                                    "text": "No"
+                                 },
+                                 "1": {
+                                    "text": "Yes"
+                                 }
+                              },
+                              "type": "value"
+                           }
+                        ]
+                     }
+                  ]
+               },
+               {
+                  "matcher": {
+                     "id": "byName",
+                     "options": "SSH Enabled"
+                  },
+                  "properties": [
+                     {
+                        "id": "mappings",
+                        "value": [
+                           {
+                              "options": {
+                                 "0": {
+                                    "text": "No"
+                                 },
+                                 "1": {
+                                    "text": "Yes"
+                                 }
+                              },
+                              "type": "value"
+                           }
+                        ]
+                     }
+                  ]
                }
             ]
          },
@@ -1035,6 +1086,24 @@
                "expr": "sum(\n  tailscale_devices_external{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n) by (name, id)\n",
                "format": "table",
                "instant": true
+            },
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "sum(\n  tailscale_devices_ephemeral{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n) by (name, id)\n",
+               "format": "table",
+               "instant": true
+            },
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "sum(\n  tailscale_devices_ssh_enabled{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n) by (name, id)\n",
+               "format": "table",
+               "instant": true
             }
          ],
          "title": "Devices Settings",
@@ -1054,6 +1123,8 @@
                      "Value #F": true,
                      "Value #G": true,
                      "Value #H": true,
+                     "Value #I": true,
+                     "Value #J": true,
                      "id": true,
                      "name": true
                   },
@@ -1066,6 +1137,8 @@
                      "Value #F": 7,
                      "Value #G": 8,
                      "Value #H": 9,
+                     "Value #I": 10,
+                     "Value #J": 11,
                      "id": 0,
                      "name": 1
                   },
@@ -1078,6 +1151,8 @@
                      "Value #F": "Routes Advertised",
                      "Value #G": "Key Expiry Disabled",
                      "Value #H": "External",
+                     "Value #I": "Ephemeral",
+                     "Value #J": "SSH Enabled",
                      "id": "ID",
                      "name": "Name"
                   }
@@ -1091,7 +1166,7 @@
             "type": "prometheus",
             "uid": "$datasource"
          },
-         "description": "Devices with operational follow-up items: available client updates, missing authorization, or advertised routes that are not enabled.",
+         "description": "Devices with operational follow-up items: available client updates, missing authorization, advertised routes that are not enabled, or Tailnet Lock errors.",
          "fieldConfig": {
             "defaults": {
                "links": [ ],
@@ -1160,6 +1235,30 @@
                         ]
                      }
                   ]
+               },
+               {
+                  "matcher": {
+                     "id": "byName",
+                     "options": "Tailnet Lock Error"
+                  },
+                  "properties": [
+                     {
+                        "id": "mappings",
+                        "value": [
+                           {
+                              "options": {
+                                 "0": {
+                                    "text": "No"
+                                 },
+                                 "1": {
+                                    "text": "Yes"
+                                 }
+                              },
+                              "type": "value"
+                           }
+                        ]
+                     }
+                  ]
                }
             ]
          },
@@ -1209,6 +1308,15 @@
                "expr": "sum(\n  tailscale_devices_routes_advertised{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n) by (name, id)\n-\nsum(\n  tailscale_devices_routes_enabled{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n) by (name, id)\n> 0\n",
                "format": "table",
                "instant": true
+            },
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "sum(\n  tailscale_devices_tailnet_lock_error{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n) by (name, id)\n> 0\n",
+               "format": "table",
+               "instant": true
             }
          ],
          "title": "Devices Requiring Attention",
@@ -1223,6 +1331,7 @@
                      "Value #A": true,
                      "Value #B": true,
                      "Value #C": true,
+                     "Value #D": true,
                      "id": true,
                      "name": true
                   },
@@ -1230,6 +1339,7 @@
                      "Value #A": 2,
                      "Value #B": 3,
                      "Value #C": 4,
+                     "Value #D": 5,
                      "id": 0,
                      "name": 1
                   },
@@ -1237,6 +1347,7 @@
                      "Value #A": "Update Available",
                      "Value #B": "Unauthorized",
                      "Value #C": "Unapproved Routes",
+                     "Value #D": "Tailnet Lock Error",
                      "id": "ID",
                      "name": "Name"
                   }
@@ -1912,7 +2023,7 @@
                   "type": "prometheus",
                   "uid": "$datasource"
                },
-               "expr": "sum by (name, comment, tags) (\n  tailscale_services_info{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n)\n",
+               "expr": "sum by (name, comment, tags, service_type) (\n  tailscale_services_info{\n    cluster=\"$cluster\"\n,\nnamespace=\"$namespace\",\njob=\"$job\",\ntailnet=\"$tailnet\"\n\n  }\n)\n",
                "format": "table",
                "instant": true
             },
@@ -1948,13 +2059,15 @@
                      "Value #C": true,
                      "comment": true,
                      "name": true,
+                     "service_type": true,
                      "tags": true
                   },
                   "indexByName": {
-                     "Value #B": 3,
-                     "Value #C": 4,
+                     "Value #B": 4,
+                     "Value #C": 5,
                      "comment": 1,
                      "name": 0,
+                     "service_type": 3,
                      "tags": 2
                   },
                   "renameByName": {
@@ -1962,6 +2075,7 @@
                      "Value #C": "Ports",
                      "comment": "Comment",
                      "name": "Service",
+                     "service_type": "Type",
                      "tags": "Tags"
                   }
                }
