@@ -19,7 +19,7 @@ Headscale:
 
 The exporter supports metrics from:
 - Tailscale via the Tailscale API
-- Headscale via the Headscale gRPC API
+- Headscale via the Headscale gRPC API (Headscale 0.29.x; 0.30 removes gRPC and will need a newer exporter release)
 
 Dashboards and alerts for both are provided in the `tailscale-mixin`.
 
