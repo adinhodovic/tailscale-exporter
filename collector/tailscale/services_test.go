@@ -19,11 +19,12 @@ func TestTailscaleServicesCollector_Update(t *testing.T) {
 		servicesClient: &MockServicesClient{
 			services: []tailscale.Service{
 				{
-					Name:    "svc:web",
-					Comment: "Web service",
-					Tags:    []string{"tag:prod", "tag:web"},
-					Addrs:   []string{"100.100.100.1"},
-					Ports:   []string{"tcp:443", "tcp:80"},
+					Name:        "svc:web",
+					Comment:     "Web service",
+					Tags:        []string{"tag:prod", "tag:web"},
+					ServiceType: "tcp",
+					Addrs:       []string{"100.100.100.1"},
+					Ports:       []string{"tcp:443", "tcp:80"},
 				},
 			},
 		},
@@ -47,7 +48,7 @@ func TestTailscaleServicesCollector_Update(t *testing.T) {
 tailscale_services_address{address="100.100.100.1",name="svc:web"} 1
 # HELP tailscale_services_info Tailscale Service information
 # TYPE tailscale_services_info gauge
-tailscale_services_info{comment="Web service",name="svc:web",tags="tag:prod,tag:web"} 1
+tailscale_services_info{comment="Web service",name="svc:web",service_type="tcp",tags="tag:prod,tag:web"} 1
 # HELP tailscale_services_port Whether a Tailscale Service advertises a port
 # TYPE tailscale_services_port gauge
 tailscale_services_port{name="svc:web",port="tcp:443"} 1

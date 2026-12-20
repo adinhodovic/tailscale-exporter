@@ -122,6 +122,24 @@ var (
 		"Whether device blocks incoming connections",
 		[]string{"id", "name", "hostname", "os", "user"},
 	)
+	devicesEphemeralDesc = newDesc(
+		devicesSubsystem,
+		"ephemeral",
+		"Whether device is ephemeral",
+		[]string{"id", "name", "hostname", "os", "user"},
+	)
+	devicesSSHEnabledDesc = newDesc(
+		devicesSubsystem,
+		"ssh_enabled",
+		"Whether Tailscale SSH is enabled on device",
+		[]string{"id", "name", "hostname", "os", "user"},
+	)
+	devicesTailnetLockErrorDesc = newDesc(
+		devicesSubsystem,
+		"tailnet_lock_error",
+		"Whether device has a Tailnet Lock error",
+		[]string{"id", "name", "hostname", "os", "user", "error"},
+	)
 )
 
 type TailscaleDevicesCollector struct {
@@ -215,6 +233,13 @@ func (c TailscaleDevicesCollector) Update(
 		ch <- prometheus.MustNewConstMetric(devicesBlocksIncomingDesc, prometheus.GaugeValue, blocksIncoming,
 			device.ID, device.Name, device.Hostname, device.OS, device.User)
 
+		ch <- prometheus.MustNewConstMetric(devicesEphemeralDesc, prometheus.GaugeValue, boolToFloat(device.IsEphemeral),
+			device.ID, device.Name, device.Hostname, device.OS, device.User)
+		ch <- prometheus.MustNewConstMetric(devicesSSHEnabledDesc, prometheus.GaugeValue, boolToFloat(device.SSHEnabled),
+			device.ID, device.Name, device.Hostname, device.OS, device.User)
+		ch <- prometheus.MustNewConstMetric(devicesTailnetLockErrorDesc, prometheus.GaugeValue, boolToFloat(device.TailnetLockError != ""),
+			device.ID, device.Name, device.Hostname, device.OS, device.User, device.TailnetLockError)
+
 		// Timestamp metrics
 		if device.LastSeen != nil && !device.LastSeen.IsZero() {
 			ch <- prometheus.MustNewConstMetric(devicesLastSeenDesc, prometheus.GaugeValue, float64(device.LastSeen.Unix()),
@@ -244,4 +269,11 @@ func (c TailscaleDevicesCollector) Update(
 		}
 	}
 	return nil
+}
+
+func boolToFloat(b bool) float64 {
+	if b {
+		return 1
+	}
+	return 0
 }

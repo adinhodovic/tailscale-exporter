@@ -39,6 +39,9 @@ func TestTailscaleDevicesCollector_Update(t *testing.T) {
 							UpdateAvailable:           false,
 							KeyExpiryDisabled:         false,
 							BlocksIncomingConnections: false,
+							IsEphemeral:               true,
+							SSHEnabled:                true,
+							TailnetLockError:          "node key not signed",
 							Addresses: []string{
 								"100.64.0.1",
 								"fd7a:115c:a1e0:ab12:4843:cd96:6255:6a6a",
@@ -88,6 +91,15 @@ tailscale_devices_key_expiry_disabled{hostname="device-one",id="device-123",name
 # HELP tailscale_devices_blocks_incoming Whether device blocks incoming connections
 # TYPE tailscale_devices_blocks_incoming gauge
 tailscale_devices_blocks_incoming{hostname="device-one",id="device-123",name="Device One",os="linux",user="user-456"} 0
+# HELP tailscale_devices_ephemeral Whether device is ephemeral
+# TYPE tailscale_devices_ephemeral gauge
+tailscale_devices_ephemeral{hostname="device-one",id="device-123",name="Device One",os="linux",user="user-456"} 1
+# HELP tailscale_devices_ssh_enabled Whether Tailscale SSH is enabled on device
+# TYPE tailscale_devices_ssh_enabled gauge
+tailscale_devices_ssh_enabled{hostname="device-one",id="device-123",name="Device One",os="linux",user="user-456"} 1
+# HELP tailscale_devices_tailnet_lock_error Whether device has a Tailnet Lock error
+# TYPE tailscale_devices_tailnet_lock_error gauge
+tailscale_devices_tailnet_lock_error{error="node key not signed",hostname="device-one",id="device-123",name="Device One",os="linux",user="user-456"} 1
 # HELP tailscale_devices_last_seen_timestamp Unix timestamp when device was last seen
 # TYPE tailscale_devices_last_seen_timestamp gauge
 tailscale_devices_last_seen_timestamp{hostname="device-one",id="device-123",name="Device One",os="linux",user="user-456"} 1.6121376e+09

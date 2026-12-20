@@ -41,6 +41,9 @@ Metrics related to Tailscale devices in the tailnet:
 | `tailscale_devices_update_available` | Gauge | Whether device has update available | `id`, `name`, `hostname`, `os`, `user`, `client_version` |
 | `tailscale_devices_key_expiry_disabled` | Gauge | Whether device key expiry is disabled | `id`, `name`, `hostname`, `os`, `user` |
 | `tailscale_devices_blocks_incoming` | Gauge | Whether device blocks incoming connections | `id`, `name`, `hostname`, `os`, `user` |
+| `tailscale_devices_ephemeral` | Gauge | Whether device is ephemeral | `id`, `name`, `hostname`, `os`, `user` |
+| `tailscale_devices_ssh_enabled` | Gauge | Whether Tailscale SSH is enabled on device | `id`, `name`, `hostname`, `os`, `user` |
+| `tailscale_devices_tailnet_lock_error` | Gauge | Whether device has a Tailnet Lock error | `id`, `name`, `hostname`, `os`, `user`, `error` |
 
 ### User Metrics
 
@@ -78,7 +81,7 @@ Metrics related to Tailnet-wide settings:
 
 | Metric Name | Type | Description | Labels |
 |-------------|------|-------------|---------|
-| `tailscale_tailnet_settings_info` | Gauge | Information about the Tailscale Tailnet settings | `acls_externally_managed_on`, `acls_external_link`, `devices_approval_on`, `devices_auto_updates_on`, `users_approval_on`, `users_role_allowed_to_join_external_tailnets`, `network_flow_logging_on`, `regional_routing_on`, `posture_identity_collection_on` |
+| `tailscale_tailnet_settings_info` | Gauge | Information about the Tailscale Tailnet settings | `acls_externally_managed_on`, `acls_external_link`, `devices_approval_on`, `devices_auto_updates_on`, `users_approval_on`, `users_role_allowed_to_join_external_tailnets`, `network_flow_logging_on`, `regional_routing_on`, `posture_identity_collection_on`, `https_enabled` |
 | `tailscale_tailnet_settings_devices_key_duration_days` | Gauge | Number of days before device key expiry | None |
 
 ### Service Metrics
@@ -87,7 +90,7 @@ Metrics related to Tailscale Services in the tailnet:
 
 | Metric Name | Type | Description | Labels |
 |-------------|------|-------------|---------|
-| `tailscale_services_info` | Gauge | Tailscale Service information | `name`, `comment`, `tags` |
+| `tailscale_services_info` | Gauge | Tailscale Service information | `name`, `comment`, `tags`, `service_type` |
 | `tailscale_services_address` | Gauge | Whether a Tailscale Service has an advertised address | `name`, `address` |
 | `tailscale_services_port` | Gauge | Whether a Tailscale Service advertises a port | `name`, `port` |
 

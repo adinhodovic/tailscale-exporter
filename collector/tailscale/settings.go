@@ -26,6 +26,7 @@ var (
 			"network_flow_logging_on",
 			"regional_routing_on",
 			"posture_identity_collection_on",
+			"https_enabled",
 		},
 	)
 	tailnetSettingsDevicesKeyDurationDaysDesc = newDesc(
@@ -80,6 +81,7 @@ func (c TailscaleTailnetSettingsCollector) Update(
 		strconv.FormatBool(settings.NetworkFlowLoggingOn),
 		strconv.FormatBool(settings.RouteSelection == tailscale.RouteSelectionRegionalRouting),
 		strconv.FormatBool(settings.PostureIdentityCollectionOn),
+		strconv.FormatBool(settings.HTTPSEnabled),
 	)
 	ch <- prometheus.MustNewConstMetric(
 		tailnetSettingsDevicesKeyDurationDaysDesc,

@@ -35,6 +35,7 @@ func TestTailnetSettingsCollector_Update(t *testing.T) {
 						NetworkFlowLoggingOn:                   true,
 						RouteSelection:                         tailscale.RouteSelectionActivePassiveFailover,
 						PostureIdentityCollectionOn:            true,
+						HTTPSEnabled:                           true,
 					},
 				},
 			},
@@ -44,7 +45,7 @@ func TestTailnetSettingsCollector_Update(t *testing.T) {
 tailscale_tailnet_settings_devices_key_duration_days 90
 # HELP tailscale_tailnet_settings_info Information about the Tailscale Tailnet settings.
 # TYPE tailscale_tailnet_settings_info gauge
-tailscale_tailnet_settings_info{acls_external_link="https://example.com/acls",acls_externally_managed_on="true",devices_approval_on="true",devices_auto_updates_on="true",network_flow_logging_on="true",posture_identity_collection_on="true",regional_routing_on="false",users_approval_on="true",users_role_allowed_to_join_external_tailnets="admin"} 1
+tailscale_tailnet_settings_info{acls_external_link="https://example.com/acls",acls_externally_managed_on="true",devices_approval_on="true",devices_auto_updates_on="true",https_enabled="true",network_flow_logging_on="true",posture_identity_collection_on="true",regional_routing_on="false",users_approval_on="true",users_role_allowed_to_join_external_tailnets="admin"} 1
 `,
 			expectError: false,
 		},
