@@ -216,6 +216,31 @@ local tbOverride = tbStandardOptions.override;
           ) by (name, id)
         ||| % defaultFilters,
 
+        devicesEphemeral: |||
+          sum(
+            tailscale_devices_ephemeral{
+              %(tailnet)s
+            }
+          ) by (name, id)
+        ||| % defaultFilters,
+
+        devicesSSHEnabled: |||
+          sum(
+            tailscale_devices_ssh_enabled{
+              %(tailnet)s
+            }
+          ) by (name, id)
+        ||| % defaultFilters,
+
+        devicesTailnetLockError: |||
+          sum(
+            tailscale_devices_tailnet_lock_error{
+              %(tailnet)s
+            }
+          ) by (name, id)
+          > 0
+        ||| % defaultFilters,
+
         devicesRoutesEnabled: |||
           sum(
             tailscale_devices_routes_enabled{
@@ -327,7 +352,7 @@ local tbOverride = tbStandardOptions.override;
         ||| % defaultFilters,
 
         servicesInfo: |||
-          sum by (name, comment, tags) (
+          sum by (name, comment, tags, service_type) (
             tailscale_services_info{
               %(tailnet)s
             }
@@ -396,6 +421,7 @@ local tbOverride = tbStandardOptions.override;
                     acls_externally_managed_on: 'ACLs Externally Managed',
                     devices_approval_on: 'Devices Approval',
                     devices_auto_updates_on: 'Devices Auto Updates',
+                    https_enabled: 'HTTPS',
                     network_flow_logging_on: 'Network Flow Logging',
                     posture_identity_collection_on: 'Posture Identity Collection',
                     regional_routing_on: 'Regional Routing',
@@ -413,7 +439,8 @@ local tbOverride = tbStandardOptions.override;
                     regional_routing_on: 6,
                     users_approval_on: 7,
                     users_role_allowed_to_join_external_tailnets: 8,
-                    Value: 9,
+                    https_enabled: 9,
+                    Value: 10,
                   },
                   includeByName: {
                     tailnet: true,
@@ -425,6 +452,7 @@ local tbOverride = tbStandardOptions.override;
                     regional_routing_on: true,
                     users_approval_on: true,
                     users_role_allowed_to_join_external_tailnets: true,
+                    https_enabled: true,
                     Value: true,
                   },
                 }
@@ -657,6 +685,12 @@ local tbOverride = tbStandardOptions.override;
               {
                 expr: queries.devicesExternal,
               },
+              {
+                expr: queries.devicesEphemeral,
+              },
+              {
+                expr: queries.devicesSSHEnabled,
+              },
             ],
             description='A table showing all devices in the selected tailnet.',
             sortBy={ name: 'Name', desc: false },
@@ -680,6 +714,8 @@ local tbOverride = tbStandardOptions.override;
                     'Value #F': 'Routes Advertised',
                     'Value #G': 'Key Expiry Disabled',
                     'Value #H': 'External',
+                    'Value #I': 'Ephemeral',
+                    'Value #J': 'SSH Enabled',
                   },
                   indexByName: {
                     id: 0,
@@ -692,6 +728,8 @@ local tbOverride = tbStandardOptions.override;
                     'Value #F': 7,
                     'Value #G': 8,
                     'Value #H': 9,
+                    'Value #I': 10,
+                    'Value #J': 11,
                   },
                   includeByName: {
                     id: true,
@@ -704,6 +742,8 @@ local tbOverride = tbStandardOptions.override;
                     'Value #F': true,
                     'Value #G': true,
                     'Value #H': true,
+                    'Value #I': true,
+                    'Value #J': true,
                   },
                 }
               ),
@@ -745,6 +785,14 @@ local tbOverride = tbStandardOptions.override;
               tbOverride.byName.withPropertiesFromOptions(
                 tbStandardOptions.withMappings(tableBoolMappings)
               ),
+              tbOverride.byName.new('Ephemeral') +
+              tbOverride.byName.withPropertiesFromOptions(
+                tbStandardOptions.withMappings(tableBoolMappings)
+              ),
+              tbOverride.byName.new('SSH Enabled') +
+              tbOverride.byName.withPropertiesFromOptions(
+                tbStandardOptions.withMappings(tableBoolMappings)
+              ),
             ]
           ),
 
@@ -762,8 +810,11 @@ local tbOverride = tbStandardOptions.override;
               {
                 expr: queries.devicesUnapprovedRoutes,
               },
+              {
+                expr: queries.devicesTailnetLockError,
+              },
             ],
-            description='Devices with operational follow-up items: available client updates, missing authorization, or advertised routes that are not enabled.',
+            description='Devices with operational follow-up items: available client updates, missing authorization, advertised routes that are not enabled, or Tailnet Lock errors.',
             sortBy={ name: 'Name', desc: false },
             transformations=[
               tbQueryOptions.transformation.withId('merge'),
@@ -778,6 +829,7 @@ local tbOverride = tbStandardOptions.override;
                     'Value #A': 'Update Available',
                     'Value #B': 'Unauthorized',
                     'Value #C': 'Unapproved Routes',
+                    'Value #D': 'Tailnet Lock Error',
                   },
                   indexByName: {
                     id: 0,
@@ -785,6 +837,7 @@ local tbOverride = tbStandardOptions.override;
                     'Value #A': 2,
                     'Value #B': 3,
                     'Value #C': 4,
+                    'Value #D': 5,
                   },
                   includeByName: {
                     id: true,
@@ -792,6 +845,7 @@ local tbOverride = tbStandardOptions.override;
                     'Value #A': true,
                     'Value #B': true,
                     'Value #C': true,
+                    'Value #D': true,
                   },
                 }
               ),
@@ -806,6 +860,10 @@ local tbOverride = tbStandardOptions.override;
                 tbStandardOptions.withMappings(tableBoolMappings)
               ),
               tbOverride.byName.new('Unauthorized') +
+              tbOverride.byName.withPropertiesFromOptions(
+                tbStandardOptions.withMappings(tableBoolMappings)
+              ),
+              tbOverride.byName.new('Tailnet Lock Error') +
               tbOverride.byName.withPropertiesFromOptions(
                 tbStandardOptions.withMappings(tableBoolMappings)
               ),
@@ -960,6 +1018,7 @@ local tbOverride = tbStandardOptions.override;
                     name: 'Service',
                     comment: 'Comment',
                     tags: 'Tags',
+                    service_type: 'Type',
                     'Value #B': 'Addresses',
                     'Value #C': 'Ports',
                   },
@@ -967,13 +1026,15 @@ local tbOverride = tbStandardOptions.override;
                     name: 0,
                     comment: 1,
                     tags: 2,
-                    'Value #B': 3,
-                    'Value #C': 4,
+                    service_type: 3,
+                    'Value #B': 4,
+                    'Value #C': 5,
                   },
                   includeByName: {
                     name: true,
                     comment: true,
                     tags: true,
+                    service_type: true,
                     'Value #B': true,
                     'Value #C': true,
                   },

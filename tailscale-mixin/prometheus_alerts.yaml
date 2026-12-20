@@ -29,6 +29,20 @@
     "labels":
       "mixin": "tailscale"
       "severity": "warning"
+  - "alert": "TailscaleDeviceTailnetLockError"
+    "annotations":
+      "dashboard_url": "https://grafana.com/d/tailscale-mixin-over-k12e/tailscale-overview?var-namespace={{ $labels.namespace }}&var-tailnet={{ $labels.tailnet }}"
+      "description": "Tailscale Device {{ $labels.name }} (ID: {{ $labels.id }}) in Tailnet {{ $labels.tailnet }} has a Tailnet Lock error: {{ $labels.error }}."
+      "summary": "Tailscale Device has a Tailnet Lock Error"
+    "expr": |
+      sum(
+        tailscale_devices_tailnet_lock_error
+      ) by (cluster, namespace, job, tailnet, name, id, error)
+      > 0
+    "for": "15m"
+    "labels":
+      "mixin": "tailscale"
+      "severity": "warning"
   - "alert": "TailscaleUserUnapproved"
     "annotations":
       "dashboard_url": "https://grafana.com/d/tailscale-mixin-over-k12e/tailscale-overview?var-namespace={{ $labels.namespace }}&var-tailnet={{ $labels.tailnet }}"
